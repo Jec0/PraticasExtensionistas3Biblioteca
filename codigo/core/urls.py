@@ -2,7 +2,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path
 from django.views.generic import RedirectView
 
-from . import views
+from . import api, pwa, views
 
 urlpatterns = [
     path("", views.home, name="home"),
@@ -35,4 +35,8 @@ urlpatterns = [
     path("mensagens/", views.mensagens, name="mensagens"),
 
     path("contato/", views.contato, name="contato"),
+
+    path("manifest.webmanifest", pwa.manifest, name="manifest"),
+    path("sw.js", pwa.service_worker, name="sw"),
+    path("offline/", pwa.offline, name="offline"),
 ]
