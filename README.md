@@ -286,3 +286,21 @@ O código fonte está na pasta [codigo/](codigo/):
 - `codigo/db.sqlite3`: banco de dados já populado
 - `.github/workflows/ci.yml`: esteira de integração contínua
 - `build.sh`: script de build executado na publicação
+
+## API REST
+
+A aplicação expõe uma API em JSON, no mesmo domínio do sistema.
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/api/livros/?q=&categoria=&pagina=` | Lista paginada do acervo, com busca e filtro por categoria |
+| GET | `/api/livros/<id>/` | Detalhe de um livro |
+| GET | `/api/categorias/` | Lista de categorias |
+| GET | `/api/autores/` | Lista de autores |
+| POST | `/api/livros/<id>/avaliar/` | Avalia um livro. Corpo JSON: `{"nota": 1-5, "resenha": ""}`. Exige login e token CSRF |
+
+Exemplo:
+
+    GET /api/livros/?q=casmurro
+
+    {"total": 1, "pagina": 1, "paginas": 1, "resultados": [{"id": 1, "titulo": "Dom Casmurro", ...}]}  
