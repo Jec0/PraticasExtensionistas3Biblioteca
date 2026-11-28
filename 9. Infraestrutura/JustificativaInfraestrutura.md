@@ -128,6 +128,20 @@ Conforme exigido pelo enunciado, a conta e os recursos de nuvem já estão ativo
 As três primeiras são lidas em `codigo/biblioteca/settings.py`; nenhum segredo fica versionado no
 repositório.
 
+### Configuração para a Prática Extensionista IV: responsividade, PWA e API
+
+As três entregas da Prática IV rodam no **mesmo Web Service** já descrito acima, sem novo serviço e sem
+novas variáveis de ambiente:
+
+| Entrega | Onde está no código | Como a infraestrutura a atende |
+|---|---|---|
+| Responsividade | CSS em `codigo/core/templates/core/base.html` | Renderizada pelo Django; nenhuma configuração extra |
+| Versão mobile (PWA) | `manifest.webmanifest`, `sw.js` e `offline/` (rotas em `core/urls.py`, views em `core/pwa.py`); ícones em `core/static/core/icons/` | O service worker é servido na raiz do domínio (`/sw.js`) para que o escopo cubra todo o site. Os ícones são estáticos servidos pelo WhiteNoise. O HTTPS gerenciado pelo Render é o que permite registrar o service worker e instalar o aplicativo |
+| API | `codigo/core/api.py`, rotas em `/api/...` | Mesmo domínio e mesmo processo Gunicorn da aplicação; dispensa CORS e serviço separado |
+
+Fluxo de publicação: `git push` na `main` aciona o GitHub Actions (verificação e testes automatizados, incluindo
+os testes da API) e, em paralelo, o deploy automático do Render, que executa o `build.sh` e reinicia o Gunicorn.
+
 ---
 
 ## 6. Limitações conhecidas e plano de evolução
