@@ -39,4 +39,10 @@ urlpatterns = [
     path("manifest.webmanifest", pwa.manifest, name="manifest"),
     path("sw.js", pwa.service_worker, name="sw"),
     path("offline/", pwa.offline, name="offline"),
+
+    path("api/livros/", api.livros, name="api_livros"),
+    path("api/livros/<int:pk>/", api.livro_detalhe, name="api_livro"),
+    path("api/livros/<int:pk>/avaliar/", api.avaliar, name="api_avaliar"),
+    path("api/categorias/", api.categorias, name="api_categorias"),
+    path("api/autores/", api.autores, name="api_autores"),
 ]
