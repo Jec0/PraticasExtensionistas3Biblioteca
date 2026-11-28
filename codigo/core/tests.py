@@ -1,5 +1,6 @@
 from django.contrib.auth.models import User
 from django.test import TestCase
+from .models import Livro
 
 from .models import (
     Autor, Categoria, ConfiguracaoBiblioteca, Contato, InteracaoLivro, Livro,
@@ -156,3 +157,21 @@ class GestaoTest(TestCase):
         self.assertEqual(config.cor_primaria_escura, "#000000")
         config.cor_primaria = "#ffffff"
         self.assertEqual(config.cor_primaria_clara, "#ffffff")
+
+class ApiTest(TestCase):
+    def setUp(self):
+        self.livro = Livro.objects.create(titulo="Dom Casmurro", ano=1899, exemplares=2)
+
+    def test_lista_livros(self):
+        r = self.client.get(reverse("api_livros"), {"q": "Casmurro"})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["total"], 1)
+
+    def test_detalhe_livro(self):
+        r = self.client.get(reverse("api_livro", args=[self.livro.pk]))
+        self.assertEqual(r.json()["titulo"], "Dom Casmurro")
+
+    def test_avaliar_exige_login(self):
+        r = self.client.post(reverse("api_avaliar", args=[self.livro.pk]),
+                             {"nota": 5}, content_type="application/json")
+        self.assertEqual(r.status_code, 401)
