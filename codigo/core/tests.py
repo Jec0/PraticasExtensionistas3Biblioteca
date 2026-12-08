@@ -1,4 +1,7 @@
+from io import StringIO
+
 from django.contrib.auth.models import User
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
@@ -175,3 +178,20 @@ class ApiTest(TestCase):
         r = self.client.post(reverse("api_avaliar", args=[self.livro.pk]),
                              {"nota": 5}, content_type="application/json")
         self.assertEqual(r.status_code, 401)
+
+
+class UsuariosDemoTest(TestCase):
+    """Comando que garante os usuários de demonstração em cada deploy."""
+
+    def test_cria_usuarios_com_senhas_do_readme(self):
+        call_command("criar_usuarios_demo", stdout=StringIO())
+        admin = User.objects.get(username="admin")
+        self.assertTrue(admin.is_superuser and admin.is_staff)
+        self.assertTrue(admin.check_password("admin123"))
+        self.assertTrue(User.objects.get(username="beatriz").check_password("leitora123"))
+
+    def test_nao_altera_usuario_existente(self):
+        User.objects.create_user("admin", password="outra-senha")
+        call_command("criar_usuarios_demo", stdout=StringIO())
+        self.assertEqual(User.objects.filter(username="admin").count(), 1)
+        self.assertTrue(User.objects.get(username="admin").check_password("outra-senha"))
